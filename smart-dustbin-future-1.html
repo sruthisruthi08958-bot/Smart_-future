@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Future Enhancements — Smart Dustbin System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+:root {
+  --bg: #f0ede6;
+  --bg2: #e8e3d8;
+  --ink: #1a1a16;
+  --ink2: #3d3d35;
+  --muted: #888878;
+  --green: #2d6a4f;
+  --green-light: #52b788;
+  --green-pale: #d8f3dc;
+  --amber: #e07b39;
+  --amber-pale: #fde8d4;
+  --teal: #1b7a8a;
+  --teal-pale: #cff4f8;
+  --line: rgba(26,26,22,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Syne', sans-serif;
+  overflow-x: hidden;
+}
+
+/* NOISE TEXTURE */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.5;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 48px;
+  background: rgba(240,237,230,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.nav-logo .icon {
+  width: 32px; height: 32px;
+  background: var(--green);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.nav-links a { text-decoration: none; color: inherit; transition: color 0.2s; }
+.nav-links a:hover { color: var(--ink); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 120px 48px 64px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(120px, 20vw, 260px);
+  font-weight: 400;
+  color: var(--line);
+  white-space: nowrap;
+  letter-spacing: -8px;
+  user-select: none;
+  pointer-events: none;
+  line-height: 1;
+}
+
+.hero-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-tag::before {
+  content: '';
+  width: 40px;
+  height: 1px;
+  background: var(--green);
+}
+
+.hero h1 {
+  font-size: clamp(52px, 9vw, 120px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -3px;
+  max-width: 800px;
+}
+
+.hero h1 em {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--green);
+}
+
+.hero-sub {
+  margin-top: 32px;
+  font-size: 15px;
+  color: var(--ink2);
+  max-width: 480px;
+  line-height: 1.8;
+  font-weight: 400;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 48px;
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.stat-item .num {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--green);
+  line-height: 1;
+}
+
+.stat-item .label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* SCROLL INDICATOR */
+.scroll-hint {
+  position: absolute;
+  bottom: 32px;
+  right: 48px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.scroll-line {
+  width: 1px;
+  height: 48px;
+  background: var(--muted);
+  animation: scrollPulse 2s infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(0.5); }
+}
+
+/* SECTION COMMON */
+section {
+  padding: 96px 48px;
+}
+
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 48px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* ENHANCEMENTS GRID */
+#enhancements {
+  background: var(--bg);
+}
+
+.enhance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+.enhance-card {
+  background: var(--bg);
+  padding: 40px 36px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.3s;
+  cursor: default;
+}
+
+.enhance-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--card-color, var(--green));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.enhance-card:hover { background: var(--bg2); }
+.enhance-card:hover::before { transform: scaleX(1); }
+
+.enhance-card .card-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+.enhance-card .card-icon {
+  font-size: 36px;
+  margin-bottom: 16px;
+  display: block;
+  transition: transform 0.3s;
+}
+
+.enhance-card:hover .card-icon { transform: scale(1.15); }
+
+.enhance-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  line-height: 1.2;
+}
+
+.enhance-card p {
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.8;
+  font-weight: 400;
+}
+
+.enhance-card .card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 20px;
+}
+
+.tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 2px;
+  border: 1px solid;
+}
+
+.tag-green { background: var(--green-pale); border-color: var(--green-light); color: var(--green); }
+.tag-amber { background: var(--amber-pale); border-color: var(--amber); color: var(--amber); }
+.tag-teal  { background: var(--teal-pale);  border-color: var(--teal);  color: var(--teal);  }
+
+/* TIMELINE */
+#timeline {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+#timeline .section-label { color: var(--green-light); }
+#timeline .section-label::after { background: rgba(255,255,255,0.1); }
+
+#timeline h2 {
+  font-size: clamp(36px, 5vw, 60px);
+  font-weight: 800;
+  letter-spacing: -2px;
+  margin-bottom: 64px;
+  line-height: 1;
+}
+
+#timeline h2 em {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--green-light);
+}
+
+.timeline-row {
+  display: flex;
+  gap: 0;
+  position: relative;
+}
+
+.timeline-row::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 0; right: 0;
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+}
+
+.tl-item {
+  flex: 1;
+  padding-top: 40px;
+  position: relative;
+  padding-right: 32px;
+}
+
+.tl-dot {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--green-light);
+  border: 3px solid var(--ink);
+  box-shadow: 0 0 0 2px var(--green-light);
+}
+
+.tl-phase {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green-light);
+  margin-bottom: 8px;
+}
+
+.tl-item h4 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.tl-item p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: rgba(240,237,230,0.6);
+  font-weight: 400;
+}
+
+/* IMPACT */
+#impact {
+  background: var(--bg2);
+}
+
+#impact h2 {
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 800;
+  letter-spacing: -2px;
+  margin-bottom: 64px;
+}
+
+#impact h2 em {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--green);
+}
+
+.impact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+.impact-card {
+  border: 1px solid var(--line);
+  padding: 36px;
+  background: var(--bg);
+  position: relative;
+}
+
+.impact-card .impact-num {
+  font-size: 72px;
+  font-weight: 800;
+  line-height: 0.9;
+  color: var(--green);
+  opacity: 0.15;
+  position: absolute;
+  top: 20px; right: 24px;
+  letter-spacing: -4px;
+}
+
+.impact-card h3 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.impact-card p {
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.8;
+  font-weight: 400;
+  max-width: 380px;
+}
+
+.impact-bar {
+  margin-top: 20px;
+  height: 4px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.impact-bar-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 2px;
+  width: 0;
+  transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* TECH STACK */
+#tech {
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+
+.tech-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+
+.tech-intro h2 {
+  font-size: clamp(36px, 5vw, 54px);
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+  margin-bottom: 20px;
+}
+
+.tech-intro h2 em {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--teal);
+}
+
+.tech-intro p {
+  font-size: 14px;
+  color: var(--ink2);
+  line-height: 1.8;
+  font-weight: 400;
+  margin-bottom: 32px;
+}
+
+.tech-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tech-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.tech-item:hover {
+  border-color: var(--green-light);
+  background: var(--green-pale);
+}
+
+.tech-item .t-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+  width: 42px; height: 42px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg2);
+  border-radius: 4px;
+}
+
+.tech-item h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.tech-item p { font-size: 12px; color: var(--muted); line-height: 1.5; font-weight: 400; }
+
+/* CONCLUSION CTA */
+#cta {
+  background: var(--green);
+  color: white;
+  text-align: center;
+  padding: 100px 48px;
+}
+
+#cta .cta-small {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-bottom: 24px;
+}
+
+#cta h2 {
+  font-size: clamp(36px, 6vw, 80px);
+  font-weight: 800;
+  letter-spacing: -3px;
+  line-height: 0.95;
+  margin-bottom: 28px;
+}
+
+#cta h2 em {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+#cta p {
+  font-size: 15px;
+  opacity: 0.8;
+  max-width: 500px;
+  margin: 0 auto 48px;
+  line-height: 1.8;
+  font-weight: 400;
+}
+
+.cta-btn {
+  display: inline-block;
+  background: white;
+  color: var(--green);
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 16px 40px;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.cta-btn:hover { background: var(--green-pale); transform: translateY(-2px); }
+
+/* FOOTER */
+footer {
+  background: var(--ink);
+  color: rgba(240,237,230,0.5);
+  padding: 32px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+footer span { color: var(--green-light); }
+
+/* ANIMATIONS */
+.fade-up {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.fade-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  nav { padding: 16px 20px; }
+  .nav-links { display: none; }
+  section { padding: 64px 20px; }
+  .hero { padding: 100px 20px 48px; }
+  .hero-bg-text { font-size: 80px; }
+  .hero-stats { gap: 24px; flex-wrap: wrap; }
+  .enhance-grid { grid-template-columns: 1fr; }
+  .timeline-row { flex-direction: column; gap: 32px; }
+  .timeline-row::before { display: none; }
+  .tl-item { padding-top: 0; padding-left: 28px; }
+  .tl-dot { top: 2px; }
+  .impact-grid { grid-template-columns: 1fr; }
+  .tech-columns { grid-template-columns: 1fr; gap: 40px; }
+  footer { flex-direction: column; gap: 8px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="icon">🗑️</div>
+    SmartBin
+  </div>
+  <div class="nav-links">
+    <a href="#enhancements">Features</a>
+    <a href="#timeline">Roadmap</a>
+    <a href="#impact">Impact</a>
+    <a href="#tech">Technology</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-text">FUTURE</div>
+
+  <div class="hero-tag">Smart Dustbin System · Future Enhancements</div>
+
+  <h1>
+    The Next<br>
+    <em>Generation</em><br>
+    of Waste<br>
+    Management
+  </h1>
+
+  <p class="hero-sub">
+    A roadmap of intelligent upgrades that will transform the Smart Dustbin into a fully autonomous, city-scale waste management ecosystem.
+  </p>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="num">8+</div>
+      <div class="label">Core Enhancements</div>
+    </div>
+    <div class="stat-item">
+      <div class="num">3</div>
+      <div class="label">Dev Phases</div>
+    </div>
+    <div class="stat-item">
+      <div class="num">40%</div>
+      <div class="label">Waste Reduction Goal</div>
+    </div>
+    <div class="stat-item">
+      <div class="num">IoT</div>
+      <div class="label">Powered Infrastructure</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- ENHANCEMENTS -->
+<section id="enhancements">
+  <div class="section-label">Core Enhancements</div>
+
+  <div class="enhance-grid">
+
+    <div class="enhance-card fade-up" style="--card-color: #2d6a4f">
+      <div class="card-num">01</div>
+      <span class="card-icon">🤖</span>
+      <h3>AI-Powered Waste Classification</h3>
+      <p>Integrate a machine learning model using camera vision to automatically identify and sort waste into categories — organic, recyclable, hazardous, and general — eliminating manual sorting errors.</p>
+      <div class="card-tags">
+        <span class="tag tag-green">Machine Learning</span>
+        <span class="tag tag-green">Computer Vision</span>
+      </div>
+    </div>
+
+    <div class="enhance-card fade-up" style="--card-color: #e07b39">
+      <div class="card-num">02</div>
+      <span class="card-icon">📡</span>
+      <h3>Real-Time IoT Cloud Dashboard</h3>
+      <p>Connect all smart bins to a centralized cloud platform. Municipal authorities and waste operators can monitor fill levels, location, temperature, and alerts across the entire city in real time.</p>
+      <div class="card-tags">
+        <span class="tag tag-amber">IoT</span>
+        <span class="tag tag-amber">Cloud</span>
+        <span class="tag tag-amber">Dashboard</span>
+      </div>
+    </div>
+
+    <div class="enhance-card fade-up" style="--card-color: #1b7a8a">
+      <div class="card-num">03</div>
+      <span class="card-icon">🗺️</span>
+      <h3>Smart Route Optimization</h3>
+      <p>Use live fill-level data to dynamically plan the most efficient collection routes for garbage trucks, reducing fuel consumption, travel time, and unnecessary pickups of partially-filled bins.</p>
+      <div class="card-tags">
+        <span class="tag tag-teal">GPS Routing</span>
+        <span class="tag tag-teal">Optimization</span>
+      </div>
+    </div>
+
+    <div class="enhance-card fade-up" style="--card-color: #52b788">
+      <div class="card-num">04</div>
+      <span class="card-icon">☀️</span>
+      <h3>Solar Energy Integration</h3>
+      <p>Equip each smart bin with solar panels to power onboard sensors, ultrasonic detectors, GSM modules, and microcontrollers — creating a fully self-sustaining, off-grid smart dustbin.</p>
+      <div class="card-tags">
+        <span class="tag tag-green">Renewable Energy</span>
+        <span class="tag tag-green">Self-Powered</span>
+      </div>
+    </div>
+
+    <div class="enhance-card fade-up" style="--card-color: #e07b39">
+      <div class="card-num">05</div>
+      <span class="card-icon">🗜️</span>
+      <h3>Automated Waste Compaction</h3>
+      <p>Add an internal mechanical compactor that activates when the bin reaches a set fill threshold, compressing waste to create up to 3x the usable capacity and extending the time between collections.</p>
+      <div class="card-tags">
+        <span class="tag tag-amber">Mechanical</span>
+        <span class="tag tag-amber">Efficiency</span>
+      </div>
+    </div>
+
+    <div class="enhance-card fade-up" style="--card-color: #1b7a8a">
+      <div class="card-num">06</div>
+      <span class="card-icon">🦠</span>
+      <h3>Odour & Pathogen Control</h3>
+      <p>Install UV-C sterilisation lamps and deodorising sprays triggered automatically based on bin fill level and temperature, dramatically improving hygiene and reducing disease vectors in public areas.</p>
+      <div class="card-tags">
+        <span class="tag tag-teal">Hygiene</span>
+        <span class="tag tag-teal">UV-C</span>
+        <span class="tag tag-teal">Health</span>
+      </div>
+    </div>
+
+    <div class="enhance-card fade-up" style="--card-color: #2d6a4f">
+      <div class="card-num">07</div>
+      <span class="card-icon">🏆</span>
+      <h3>Citizen Reward System</h3>
+      <p>Introduce a gamified mobile app that rewards citizens with points, discounts, or credits when they properly dispose of waste. Scanned QR codes or RFID cards track individual contributions toward sustainability goals.</p>
+      <div class="card-tags">
+        <span class="tag tag-green">Gamification</span>
+        <span class="tag tag-green">Mobile App</span>
+      </div>
+    </div>
+
+    <div class="enhance-card fade-up" style="--card-color: #52b788">
+      <div class="card-num">08</div>
+      <span class="card-icon">📊</span>
+      <h3>Predictive Analytics Engine</h3>
+      <p>Apply time-series machine learning models trained on historical fill data, weather patterns, and local events to predict bin overflow before it happens and pre-schedule collections proactively.</p>
+      <div class="card-tags">
+        <span class="tag tag-green">Predictive AI</span>
+        <span class="tag tag-green">Analytics</span>
+      </div>
+    </div>
+
+    <div class="enhance-card fade-up" style="--card-color: #1b7a8a">
+      <div class="card-num">09</div>
+      <span class="card-icon">♻️</span>
+      <h3>Biogas & Energy Recovery</h3>
+      <p>Partner with waste-to-energy facilities to route sorted organic waste directly into biogas generation plants. Smart bins become the first node in a circular economy pipeline, turning trash into power.</p>
+      <div class="card-tags">
+        <span class="tag tag-teal">Circular Economy</span>
+        <span class="tag tag-teal">Biogas</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="section-label">Development Roadmap</div>
+  <h2>Three Phases<br>to a <em>Smarter</em><br>Future</h2>
+
+  <div class="timeline-row fade-up">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-phase">Phase 01 · Near Term</div>
+      <h4>Foundation & Connectivity</h4>
+      <p>Deploy cloud dashboard, IoT connectivity, solar power integration, and real-time alert notifications to waste management teams.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-phase">Phase 02 · Mid Term</div>
+      <h4>Intelligence & Automation</h4>
+      <p>Roll out AI waste classification, predictive analytics engine, automated compaction, route optimisation, and odour/pathogen control systems.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-phase">Phase 03 · Long Term</div>
+      <h4>Ecosystem & Scale</h4>
+      <p>Launch citizen rewards app, integrate biogas energy recovery pipeline, and expand the network to city-wide and inter-city smart waste grids.</p>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section id="impact">
+  <div class="section-label">Expected Impact</div>
+  <h2>Measurable<br><em>Results</em></h2>
+
+  <div class="impact-grid">
+    <div class="impact-card fade-up">
+      <div class="impact-num">01</div>
+      <h3>🚛 Fewer Collection Trips</h3>
+      <p>Route optimisation combined with compaction technology is expected to reduce collection vehicle trips by up to 35%, cutting fuel costs and carbon emissions significantly.</p>
+      <div class="impact-bar"><div class="impact-bar-fill" data-width="75"></div></div>
+    </div>
+    <div class="impact-card fade-up">
+      <div class="impact-num">02</div>
+      <h3>♻️ Higher Recycling Rates</h3>
+      <p>AI-powered waste classification at source is projected to increase recycling accuracy from below 40% to over 85%, diverting substantial waste from landfills.</p>
+      <div class="impact-bar"><div class="impact-bar-fill" data-width="85"></div></div>
+    </div>
+    <div class="impact-card fade-up">
+      <div class="impact-num">03</div>
+      <h3>💰 Operational Cost Savings</h3>
+      <p>Predictive scheduling, fewer overflow incidents, and reduced manual inspections are projected to lower overall waste management operational costs by 28–40%.</p>
+      <div class="impact-bar"><div class="impact-bar-fill" data-width="65"></div></div>
+    </div>
+    <div class="impact-card fade-up">
+      <div class="impact-num">04</div>
+      <h3>🌍 Carbon Footprint Reduction</h3>
+      <p>Solar-powered bins, optimised routes, and biogas energy recovery together contribute to a substantial reduction in the carbon footprint of urban waste management.</p>
+      <div class="impact-bar"><div class="impact-bar-fill" data-width="60"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH -->
+<section id="tech">
+  <div class="section-label">Technology Stack</div>
+  <div class="tech-columns">
+    <div class="tech-intro">
+      <h2>Built on<br><em>Robust</em><br>Technology</h2>
+      <p>Each enhancement is built on proven, scalable technologies — from embedded microcontrollers to cloud-native analytics platforms — ensuring reliability at scale.</p>
+    </div>
+    <div class="tech-list">
+      <div class="tech-item fade-up">
+        <div class="t-icon">🔬</div>
+        <div>
+          <h4>Sensors & Embedded Systems</h4>
+          <p>Ultrasonic, IR, weight, and gas sensors interfaced via Arduino / Raspberry Pi microcontrollers for real-time on-device intelligence.</p>
+        </div>
+      </div>
+      <div class="tech-item fade-up">
+        <div class="t-icon">📶</div>
+        <div>
+          <h4>Wireless Communication</h4>
+          <p>GSM/4G modules, LoRaWAN for low-power wide-area coverage, and Wi-Fi for high-bandwidth camera data transmission.</p>
+        </div>
+      </div>
+      <div class="tech-item fade-up">
+        <div class="t-icon">☁️</div>
+        <div>
+          <h4>Cloud & Data Platform</h4>
+          <p>AWS IoT Core / Google Cloud IoT for device management, time-series databases (InfluxDB / BigQuery) for analytics, and REST APIs for dashboard integration.</p>
+        </div>
+      </div>
+      <div class="tech-item fade-up">
+        <div class="t-icon">🧠</div>
+        <div>
+          <h4>Machine Learning</h4>
+          <p>TensorFlow Lite for on-device image classification, scikit-learn for predictive fill-level modelling, and Python-based data pipelines for continuous model retraining.</p>
+        </div>
+      </div>
+      <div class="tech-item fade-up">
+        <div class="t-icon">📱</div>
+        <div>
+          <h4>Mobile & Web Interfaces</h4>
+          <p>React Native citizen app, React.js operations dashboard, and SMS/push alert systems for real-time operator notifications.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-small">Smart Dustbin System · Future Vision</div>
+  <h2>A Cleaner City<br><em>Starts Here</em></h2>
+  <p>These enhancements transform a simple sensor-based bin into a fully intelligent node in a city-wide sustainable waste ecosystem.</p>
+  <a href="#enhancements" class="cta-btn">Explore All Features</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>© 2025 Smart Dustbin System · Future Enhancements Report</div>
+  <div>Built for <span>Sustainable Urban Living</span></div>
+</footer>
+
+<script>
+// Intersection Observer for fade-up animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const delay = el.dataset.delay || 0;
+      setTimeout(() => el.classList.add('visible'), delay);
+      observer.unobserve(el);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.fade-up').forEach((el, i) => {
+  el.dataset.delay = (i % 3) * 100;
+  observer.observe(el);
+});
+
+// Animate impact bars when they enter view
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const fills = entry.target.querySelectorAll('.impact-bar-fill');
+      fills.forEach(fill => {
+        setTimeout(() => {
+          fill.style.width = fill.dataset.width + '%';
+        }, 300);
+      });
+      barObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.impact-card').forEach(c => barObserver.observe(c));
+</script>
+</body>
+</html>
